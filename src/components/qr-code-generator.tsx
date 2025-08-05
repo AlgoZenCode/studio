@@ -48,6 +48,7 @@ const QrCodeGenerator = () => {
   const [isBgGradient, setIsBgGradient] = useState(false);
   const [bgGradientStartColor, setBgGradientStartColor] = useState('#ffffff');
   const [bgGradientEndColor, setBgGradientEndColor] = useState('#ffffff');
+  const [bgGradientRotation, setBgGradientRotation] = useState(0);
 
 
   const qrRef = useRef<HTMLDivElement>(null);
@@ -75,6 +76,7 @@ const QrCodeGenerator = () => {
       initialOptions.backgroundOptions = {
         gradient: {
           type: 'linear',
+          rotation: bgGradientRotation,
           colorStops: [
             { offset: 0, color: bgGradientStartColor },
             { offset: 1, color: bgGradientEndColor }
@@ -94,7 +96,7 @@ const QrCodeGenerator = () => {
     if (qrCodeInstance.current) {
       qrCodeInstance.current.update(initialOptions);
     }
-  }, [text, options, isDotsGradient, dotsGradientStartColor, dotsGradientEndColor, isBgGradient, bgGradientStartColor, bgGradientEndColor, dotsGradientRotation]);
+  }, [text, options, isDotsGradient, dotsGradientStartColor, dotsGradientEndColor, isBgGradient, bgGradientStartColor, bgGradientEndColor, dotsGradientRotation, bgGradientRotation]);
 
   const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -196,7 +198,7 @@ const QrCodeGenerator = () => {
               </div>
 
               {isBgGradient ? (
-                <div className="space-y-2 p-3 border rounded-md bg-muted/50 transition-all duration-300">
+                <div className="space-y-4 p-3 border rounded-md bg-muted/50 transition-all duration-300">
                     <div className="flex items-center justify-between">
                         <Label htmlFor="bg-gradient-start">Start Color</Label>
                         <Input id="bg-gradient-start" type="color" value={bgGradientStartColor} onChange={(e) => setBgGradientStartColor(e.target.value)} className="w-16 p-1" />
@@ -204,6 +206,13 @@ const QrCodeGenerator = () => {
                     <div className="flex items-center justify-between">
                         <Label htmlFor="bg-gradient-end">End Color</Label>
                         <Input id="bg-gradient-end" type="color" value={bgGradientEndColor} onChange={(e) => setBgGradientEndColor(e.target.value)} className="w-16 p-1" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="bg-gradient-rotation">Gradient Angle</Label>
+                        <div className="flex items-center gap-4">
+                            <Slider id="bg-gradient-rotation" min={0} max={360} step={1} value={[bgGradientRotation * 180 / Math.PI]} onValueChange={(val) => setBgGradientRotation(val[0] * Math.PI / 180)} className="w-full" />
+                            <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(bgGradientRotation * 180 / Math.PI)}°</span>
+                        </div>
                     </div>
                 </div>
               ) : (
