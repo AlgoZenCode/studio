@@ -388,7 +388,7 @@ const QrCodeGenerator = () => {
                                         <div className="space-y-2">
                                             <Label>Logo Size</Label>
                                             <div className="flex items-center gap-2">
-                                                <Slider min={0.1} max={0.9} step={0.05} value={[logoSize]} onValueChange={(val) => setLogoSize(val[0])} className="w-full" />
+                                                <Slider min={0.1} max={1} step={0.01} value={[logoSize]} onValueChange={(val) => setLogoSize(val[0])} className="w-full" />
                                                 <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(logoSize * 100)}%</span>
                                             </div>
                                         </div>
@@ -436,3 +436,4 @@ const QrCodeGenerator = () => {
 };
 
 export default QrCodeGenerator;
+ 
