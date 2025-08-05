@@ -159,14 +159,22 @@ const QrCodeGenerator = () => {
     newStops[index].color = value;
     setStops(newStops);
   };
+
+  const handleColorStopOffsetChange = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void, index: number, offset: number) => {
+    const newStops = [...stops];
+    newStops[index].offset = offset;
+    // Sort stops by offset to maintain correct gradient order
+    newStops.sort((a, b) => a.offset - b.offset);
+    setStops(newStops);
+  };
   
   const addColorStop = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void) => {
     const newStops = [...stops, { offset: 1, color: '#ffffff' }];
-    // Recalculate offsets
+    // Recalculate offsets to distribute evenly
     newStops.forEach((stop, i) => {
       stop.offset = i / (newStops.length - 1);
     });
-    setStops(newStops);
+    setStops(newStops.sort((a, b) => a.offset - b.offset));
   };
   
   const removeColorStop = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void, index: number) => {
@@ -212,8 +220,8 @@ const QrCodeGenerator = () => {
                   <div className="space-y-2">
                       <Label>Angle</Label>
                       <div className="flex items-center gap-2">
-                          <Slider min={0} max={360} step={1} value={[rotation * 180 / Math.PI]} onValueChange={(val) => setRotation(val[0] * Math.PI / 180)} className="w-full" />
-                          <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(rotation * 180 / Math.PI)}°</span>
+                          <Slider min={0} max={360} step={1} value={[rotation]} onValueChange={(val) => setRotation(val[0])} className="w-full" />
+                          <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(rotation)}°</span>
                       </div>
                   </div>
               )}
@@ -221,16 +229,27 @@ const QrCodeGenerator = () => {
           
           <div className="space-y-2">
             <Label>Colors</Label>
-            <div className="space-y-2">
+            <div className="space-y-3">
                 {colorStops.map((stop, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                        <Input type="color" value={stop.color} onChange={(e) => handleColorStopChange(colorStops, setColorStops, index, e.target.value)} className="w-12 h-10 p-1" />
-                        <span className="text-sm text-muted-foreground flex-1">Stop {index + 1}</span>
-                        {colorStops.length > 2 && (
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => removeColorStop(colorStops, setColorStops, index)}>
-                                <Trash2 className="w-4 h-4" />
-                            </Button>
-                        )}
+                    <div key={index} className="space-y-2 p-2 border rounded-md">
+                        <div className="flex items-center gap-2">
+                            <Input type="color" value={stop.color} onChange={(e) => handleColorStopChange(colorStops, setColorStops, index, e.target.value)} className="w-12 h-10 p-1" />
+                            <span className="text-sm text-muted-foreground flex-1">Stop {index + 1}</span>
+                            {colorStops.length > 2 && (
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => removeColorStop(colorStops, setColorStops, index)}>
+                                    <Trash2 className="w-4 h-4" />
+                                </Button>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                           <Slider
+                                min={0} max={1} step={0.01}
+                                value={[stop.offset]}
+                                onValueChange={(val) => handleColorStopOffsetChange(colorStops, setColorStops, index, val[0])}
+                                className="w-full"
+                            />
+                            <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(stop.offset * 100)}%</span>
+                        </div>
                     </div>
                 ))}
             </div>
