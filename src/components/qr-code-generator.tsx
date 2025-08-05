@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Download, Upload, QrCode } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { Slider } from '@/components/ui/slider';
 
 const QrCodeGenerator = () => {
   const { toast } = useToast();
@@ -42,6 +43,7 @@ const QrCodeGenerator = () => {
   const [isDotsGradient, setIsDotsGradient] = useState(true);
   const [dotsGradientStartColor, setDotsGradientStartColor] = useState('#89f7fe');
   const [dotsGradientEndColor, setDotsGradientEndColor] = useState('#66a6ff');
+  const [dotsGradientRotation, setDotsGradientRotation] = useState(0);
 
   const [isBgGradient, setIsBgGradient] = useState(false);
   const [bgGradientStartColor, setBgGradientStartColor] = useState('#ffffff');
@@ -58,6 +60,7 @@ const QrCodeGenerator = () => {
     if (isDotsGradient) {
       initialOptions.dotsOptions.gradient = {
         type: 'linear',
+        rotation: dotsGradientRotation,
         colorStops: [
           { offset: 0, color: dotsGradientStartColor },
           { offset: 1, color: dotsGradientEndColor }
@@ -91,7 +94,7 @@ const QrCodeGenerator = () => {
     if (qrCodeInstance.current) {
       qrCodeInstance.current.update(initialOptions);
     }
-  }, [text, options, isDotsGradient, dotsGradientStartColor, dotsGradientEndColor, isBgGradient, bgGradientStartColor, bgGradientEndColor]);
+  }, [text, options, isDotsGradient, dotsGradientStartColor, dotsGradientEndColor, isBgGradient, bgGradientStartColor, bgGradientEndColor, dotsGradientRotation]);
 
   const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -163,7 +166,7 @@ const QrCodeGenerator = () => {
               </div>
 
               {isDotsGradient ? (
-                <div className="space-y-2 p-3 border rounded-md bg-muted/50 transition-all duration-300">
+                <div className="space-y-4 p-3 border rounded-md bg-muted/50 transition-all duration-300">
                     <div className="flex items-center justify-between">
                         <Label htmlFor="dots-gradient-start">Start Color</Label>
                         <Input id="dots-gradient-start" type="color" value={dotsGradientStartColor} onChange={(e) => setDotsGradientStartColor(e.target.value)} className="w-16 p-1" />
@@ -171,6 +174,13 @@ const QrCodeGenerator = () => {
                     <div className="flex items-center justify-between">
                         <Label htmlFor="dots-gradient-end">End Color</Label>
                         <Input id="dots-gradient-end" type="color" value={dotsGradientEndColor} onChange={(e) => setDotsGradientEndColor(e.target.value)} className="w-16 p-1" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="dots-gradient-rotation">Gradient Angle</Label>
+                        <div className="flex items-center gap-4">
+                            <Slider id="dots-gradient-rotation" min={0} max={360} step={1} value={[dotsGradientRotation * 180 / Math.PI]} onValueChange={(val) => setDotsGradientRotation(val[0] * Math.PI / 180)} className="w-full" />
+                            <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(dotsGradientRotation * 180 / Math.PI)}°</span>
+                        </div>
                     </div>
                 </div>
               ) : (
@@ -231,6 +241,16 @@ const QrCodeGenerator = () => {
                   </SelectContent>
                 </Select>
               </div>
+               <div className="space-y-2">
+                <Label>Corner Dot Shape</Label>
+                 <Select value={options.cornersDotOptions?.type} onValueChange={(val) => handleShapeChange('cornersDot', val)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="square">Square</SelectItem>
+                    <SelectItem value="dot">Dot</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
           
@@ -269,3 +289,5 @@ const QrCodeGenerator = () => {
 };
 
 export default QrCodeGenerator;
+
+    
