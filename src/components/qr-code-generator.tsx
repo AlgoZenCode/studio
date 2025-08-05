@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useEffect, useRef, type ChangeEvent } from 'react';
-import QRCodeStyling, { type Options as QRCodeStylingOptions, type FileExtension } from 'qr-code-styling';
+import QRCodeStyling, { type Options as QRCodeStylingOptions, type FileExtension, type Gradient } from 'qr-code-styling';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,9 +10,11 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { Download, Upload, QrCode } from 'lucide-react';
+import { Download, Upload, QrCode, Plus, Trash2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Slider } from '@/components/ui/slider';
+
+type ColorStop = { offset: number; color: string };
 
 const QrCodeGenerator = () => {
   const { toast } = useToast();
@@ -41,13 +44,19 @@ const QrCodeGenerator = () => {
   });
 
   const [isDotsGradient, setIsDotsGradient] = useState(true);
-  const [dotsGradientStartColor, setDotsGradientStartColor] = useState('#89f7fe');
-  const [dotsGradientEndColor, setDotsGradientEndColor] = useState('#66a6ff');
+  const [dotsGradientType, setDotsGradientType] = useState<Gradient['type']>('linear');
+  const [dotsColorStops, setDotsColorStops] = useState<ColorStop[]>([
+    { offset: 0, color: '#89f7fe' },
+    { offset: 1, color: '#66a6ff' }
+  ]);
   const [dotsGradientRotation, setDotsGradientRotation] = useState(0);
 
   const [isBgGradient, setIsBgGradient] = useState(false);
-  const [bgGradientStartColor, setBgGradientStartColor] = useState('#ffffff');
-  const [bgGradientEndColor, setBgGradientEndColor] = useState('#ffffff');
+  const [bgGradientType, setBgGradientType] = useState<Gradient['type']>('linear');
+  const [bgColorStops, setBgColorStops] = useState<ColorStop[]>([
+    { offset: 0, color: '#ffffff' },
+    { offset: 1, color: '#ffffff' }
+  ]);
   const [bgGradientRotation, setBgGradientRotation] = useState(0);
 
 
@@ -56,36 +65,36 @@ const QrCodeGenerator = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const initialOptions = { ...options, data: text };
+    const initialOptions: QRCodeStylingOptions = { ...options, data: text };
     
     if (isDotsGradient) {
-      initialOptions.dotsOptions.gradient = {
-        type: 'linear',
-        rotation: dotsGradientRotation,
-        colorStops: [
-          { offset: 0, color: dotsGradientStartColor },
-          { offset: 1, color: dotsGradientEndColor }
-        ]
+      const gradient: Gradient = {
+        type: dotsGradientType,
+        colorStops: dotsColorStops
       };
+      if (dotsGradientType === 'linear') {
+        gradient.rotation = dotsGradientRotation;
+      }
+      initialOptions.dotsOptions.gradient = gradient;
       delete initialOptions.dotsOptions.color;
     } else {
       delete initialOptions.dotsOptions.gradient;
+      initialOptions.dotsOptions.color = options.dotsOptions?.color || '#000000';
     }
 
     if (isBgGradient) {
-      initialOptions.backgroundOptions = {
-        gradient: {
-          type: 'linear',
-          rotation: bgGradientRotation,
-          colorStops: [
-            { offset: 0, color: bgGradientStartColor },
-            { offset: 1, color: bgGradientEndColor }
-          ]
+        const gradient: Gradient = {
+          type: bgGradientType,
+          colorStops: bgColorStops
+        };
+        if (bgGradientType === 'linear') {
+          gradient.rotation = bgGradientRotation;
         }
-      };
+        initialOptions.backgroundOptions.gradient = gradient;
+        delete initialOptions.backgroundOptions.color;
     } else {
-        const { gradient, ...backgroundOptions } = options.backgroundOptions || {color: '#ffffff'};
-        initialOptions.backgroundOptions = backgroundOptions;
+        delete initialOptions.backgroundOptions.gradient;
+        initialOptions.backgroundOptions.color = options.backgroundOptions?.color || '#ffffff';
     }
 
     if (qrRef.current && !qrCodeInstance.current) {
@@ -96,7 +105,7 @@ const QrCodeGenerator = () => {
     if (qrCodeInstance.current) {
       qrCodeInstance.current.update(initialOptions);
     }
-  }, [text, options, isDotsGradient, dotsGradientStartColor, dotsGradientEndColor, isBgGradient, bgGradientStartColor, bgGradientEndColor, dotsGradientRotation, bgGradientRotation]);
+  }, [text, options, isDotsGradient, dotsGradientType, dotsColorStops, dotsGradientRotation, isBgGradient, bgGradientType, bgColorStops, bgGradientRotation]);
 
   const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -144,6 +153,100 @@ const QrCodeGenerator = () => {
       qrCodeInstance.current.download({ name: 'qrify-code', extension });
     }
   };
+  
+  const handleColorStopChange = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void, index: number, value: string) => {
+    const newStops = [...stops];
+    newStops[index].color = value;
+    setStops(newStops);
+  };
+  
+  const addColorStop = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void) => {
+    const newStops = [...stops, { offset: 1, color: '#ffffff' }];
+    // Recalculate offsets
+    newStops.forEach((stop, i) => {
+      stop.offset = i / (newStops.length - 1);
+    });
+    setStops(newStops);
+  };
+  
+  const removeColorStop = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void, index: number) => {
+    const newStops = stops.filter((_, i) => i !== index);
+     // Recalculate offsets
+     newStops.forEach((stop, i) => {
+        stop.offset = newStops.length > 1 ? i / (newStops.length - 1) : 0;
+    });
+    setStops(newStops);
+  };
+
+  const GradientEditor = ({ title, isEnabled, setIsEnabled, gradientType, setGradientType, colorStops, setColorStops, rotation, setRotation }: {
+    title: string,
+    isEnabled: boolean,
+    setIsEnabled: (val: boolean) => void,
+    gradientType: Gradient['type'],
+    setGradientType: (val: Gradient['type']) => void,
+    colorStops: ColorStop[],
+    setColorStops: (val: ColorStop[]) => void,
+    rotation: number,
+    setRotation: (val: number) => void,
+  }) => (
+    <>
+      <div className="flex items-center space-x-2">
+        <Switch id={`${title}-gradient-switch`} checked={isEnabled} onCheckedChange={setIsEnabled} />
+        <Label htmlFor={`${title}-gradient-switch`}>Use Gradient for {title}</Label>
+      </div>
+
+      {isEnabled ? (
+        <div className="space-y-4 p-3 border rounded-md bg-muted/50 transition-all duration-300">
+          <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                  <Label>Type</Label>
+                  <Select value={gradientType} onValueChange={(val: Gradient['type']) => setGradientType(val)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="linear">Linear</SelectItem>
+                          <SelectItem value="radial">Radial</SelectItem>
+                      </SelectContent>
+                  </Select>
+              </div>
+              {gradientType === 'linear' && (
+                  <div className="space-y-2">
+                      <Label>Angle</Label>
+                      <div className="flex items-center gap-2">
+                          <Slider min={0} max={360} step={1} value={[rotation * 180 / Math.PI]} onValueChange={(val) => setRotation(val[0] * Math.PI / 180)} className="w-full" />
+                          <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(rotation * 180 / Math.PI)}°</span>
+                      </div>
+                  </div>
+              )}
+          </div>
+          
+          <div className="space-y-2">
+            <Label>Colors</Label>
+            <div className="space-y-2">
+                {colorStops.map((stop, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                        <Input type="color" value={stop.color} onChange={(e) => handleColorStopChange(colorStops, setColorStops, index, e.target.value)} className="w-12 h-10 p-1" />
+                        <span className="text-sm text-muted-foreground flex-1">Stop {index + 1}</span>
+                        {colorStops.length > 2 && (
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => removeColorStop(colorStops, setColorStops, index)}>
+                                <Trash2 className="w-4 h-4" />
+                            </Button>
+                        )}
+                    </div>
+                ))}
+            </div>
+            <Button variant="outline" size="sm" onClick={() => addColorStop(colorStops, setColorStops)} className="mt-2">
+              <Plus className="mr-2 h-4 w-4" /> Add Color
+            </Button>
+          </div>
+        </div>
+      ) : (
+         <div className="flex items-center justify-between transition-all duration-300">
+            <Label htmlFor={`${title}-color`}>{title} Color</Label>
+            <Input id={`${title}-color`} type="color" value={title === 'Dots' ? options.dotsOptions?.color : options.backgroundOptions?.color} onChange={(e) => handleColorChange(title.toLowerCase() as any, e.target.value)} className="w-16 p-1" />
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -162,65 +265,28 @@ const QrCodeGenerator = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <h3 className="font-semibold text-lg">Colors</h3>
-               <div className="flex items-center space-x-2">
-                <Switch id="dots-gradient-switch" checked={isDotsGradient} onCheckedChange={setIsDotsGradient} />
-                <Label htmlFor="dots-gradient-switch">Use Gradient for Dots</Label>
-              </div>
-
-              {isDotsGradient ? (
-                <div className="space-y-4 p-3 border rounded-md bg-muted/50 transition-all duration-300">
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="dots-gradient-start">Start Color</Label>
-                        <Input id="dots-gradient-start" type="color" value={dotsGradientStartColor} onChange={(e) => setDotsGradientStartColor(e.target.value)} className="w-16 p-1" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="dots-gradient-end">End Color</Label>
-                        <Input id="dots-gradient-end" type="color" value={dotsGradientEndColor} onChange={(e) => setDotsGradientEndColor(e.target.value)} className="w-16 p-1" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="dots-gradient-rotation">Gradient Angle</Label>
-                        <div className="flex items-center gap-4">
-                            <Slider id="dots-gradient-rotation" min={0} max={360} step={1} value={[dotsGradientRotation * 180 / Math.PI]} onValueChange={(val) => setDotsGradientRotation(val[0] * Math.PI / 180)} className="w-full" />
-                            <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(dotsGradientRotation * 180 / Math.PI)}°</span>
-                        </div>
-                    </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between transition-all duration-300">
-                  <Label htmlFor="dots-color">Dots Color</Label>
-                  <Input id="dots-color" type="color" value={options.dotsOptions?.color} onChange={(e) => handleColorChange('dots', e.target.value)} className="w-16 p-1" />
-                </div>
-              )}
-
-              <div className="flex items-center space-x-2">
-                <Switch id="bg-gradient-switch" checked={isBgGradient} onCheckedChange={setIsBgGradient} />
-                <Label htmlFor="bg-gradient-switch">Use Gradient Background</Label>
-              </div>
-
-              {isBgGradient ? (
-                <div className="space-y-4 p-3 border rounded-md bg-muted/50 transition-all duration-300">
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="bg-gradient-start">Start Color</Label>
-                        <Input id="bg-gradient-start" type="color" value={bgGradientStartColor} onChange={(e) => setBgGradientStartColor(e.target.value)} className="w-16 p-1" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="bg-gradient-end">End Color</Label>
-                        <Input id="bg-gradient-end" type="color" value={bgGradientEndColor} onChange={(e) => setBgGradientEndColor(e.target.value)} className="w-16 p-1" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="bg-gradient-rotation">Gradient Angle</Label>
-                        <div className="flex items-center gap-4">
-                            <Slider id="bg-gradient-rotation" min={0} max={360} step={1} value={[bgGradientRotation * 180 / Math.PI]} onValueChange={(val) => setBgGradientRotation(val[0] * Math.PI / 180)} className="w-full" />
-                            <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(bgGradientRotation * 180 / Math.PI)}°</span>
-                        </div>
-                    </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between transition-all duration-300">
-                    <Label htmlFor="bg-color">Background Color</Label>
-                    <Input id="bg-color" type="color" value={options.backgroundOptions?.color} onChange={(e) => handleColorChange('background', e.target.value)} className="w-16 p-1" />
-                </div>
-              )}
+              <GradientEditor
+                title="Dots"
+                isEnabled={isDotsGradient}
+                setIsEnabled={setIsDotsGradient}
+                gradientType={dotsGradientType}
+                setGradientType={setDotsGradientType}
+                colorStops={dotsColorStops}
+                setColorStops={setDotsColorStops}
+                rotation={dotsGradientRotation}
+                setRotation={setDotsGradientRotation}
+              />
+               <GradientEditor
+                title="Background"
+                isEnabled={isBgGradient}
+                setIsEnabled={setIsBgGradient}
+                gradientType={bgGradientType}
+                setGradientType={setBgGradientType}
+                colorStops={bgColorStops}
+                setColorStops={setBgColorStops}
+                rotation={bgGradientRotation}
+                setRotation={setBgGradientRotation}
+              />
             </div>
 
             <div className="space-y-4">
@@ -298,5 +364,3 @@ const QrCodeGenerator = () => {
 };
 
 export default QrCodeGenerator;
-
-    
