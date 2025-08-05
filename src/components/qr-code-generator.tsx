@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { Download, Upload, QrCode, Plus, Trash2 } from 'lucide-react';
+import { Download, Upload, QrCode, Plus, Trash2, Palette, BoxSelect, Droplets } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type ColorStop = { offset: number; color: string };
 
@@ -97,13 +98,13 @@ const QrCodeGenerator = () => {
         initialOptions.backgroundOptions.color = options.backgroundOptions?.color || '#ffffff';
     }
 
-    if (qrRef.current && !qrCodeInstance.current) {
-      qrCodeInstance.current = new QRCodeStyling(initialOptions);
-      qrCodeInstance.current.append(qrRef.current);
-    }
-    
-    if (qrCodeInstance.current) {
-      qrCodeInstance.current.update(initialOptions);
+    if (qrRef.current) {
+        if (!qrCodeInstance.current) {
+            qrCodeInstance.current = new QRCodeStyling(initialOptions);
+            qrCodeInstance.current.append(qrRef.current);
+        } else {
+            qrCodeInstance.current.update(initialOptions);
+        }
     }
   }, [text, options, isDotsGradient, dotsGradientType, dotsColorStops, dotsGradientRotation, isBgGradient, bgGradientType, bgColorStops, bgGradientRotation]);
 
@@ -163,14 +164,16 @@ const QrCodeGenerator = () => {
   const handleColorStopOffsetChange = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void, index: number, offset: number) => {
     const newStops = [...stops];
     newStops[index].offset = offset;
-    // Sort stops by offset to maintain correct gradient order
     newStops.sort((a, b) => a.offset - b.offset);
     setStops(newStops);
   };
   
   const addColorStop = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void) => {
+    if (stops.length >= 5) {
+        toast({ title: "Gradient Limit", description: "You can add a maximum of 5 color stops.", variant: "destructive" });
+        return;
+    }
     const newStops = [...stops, { offset: 1, color: '#ffffff' }];
-    // Recalculate offsets to distribute evenly
     newStops.forEach((stop, i) => {
       stop.offset = i / (newStops.length - 1);
     });
@@ -179,7 +182,6 @@ const QrCodeGenerator = () => {
   
   const removeColorStop = (stops: ColorStop[], setStops: (stops: ColorStop[]) => void, index: number) => {
     const newStops = stops.filter((_, i) => i !== index);
-     // Recalculate offsets
      newStops.forEach((stop, i) => {
         stop.offset = newStops.length > 1 ? i / (newStops.length - 1) : 0;
     });
@@ -197,10 +199,10 @@ const QrCodeGenerator = () => {
     rotation: number,
     setRotation: (val: number) => void,
   }) => (
-    <>
+    <div className="space-y-4">
       <div className="flex items-center space-x-2">
         <Switch id={`${title}-gradient-switch`} checked={isEnabled} onCheckedChange={setIsEnabled} />
-        <Label htmlFor={`${title}-gradient-switch`}>Use Gradient for {title}</Label>
+        <Label htmlFor={`${title}-gradient-switch`}>Use Gradient</Label>
       </div>
 
       {isEnabled ? (
@@ -260,124 +262,137 @@ const QrCodeGenerator = () => {
         </div>
       ) : (
          <div className="flex items-center justify-between transition-all duration-300">
-            <Label htmlFor={`${title}-color`}>{title} Color</Label>
+            <Label htmlFor={`${title}-color`}>Solid Color</Label>
             <Input id={`${title}-color`} type="color" value={title === 'Dots' ? options.dotsOptions?.color : options.backgroundOptions?.color} onChange={(e) => handleColorChange(title.toLowerCase() as any, e.target.value)} className="w-16 p-1" />
         </div>
       )}
-    </>
+    </div>
   );
 
   return (
-    <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <Card className="lg:col-span-2 bg-card/80 backdrop-blur-sm shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-2xl font-headline">Customize Your QR Code</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="text-input" className="font-semibold">Enter URL or Text</Label>
+    <div className="flex flex-col h-full">
+      <header className="p-4 border-b">
+        <h1 className="text-xl font-bold">Generate QR Code</h1>
+      </header>
+
+      <div className="flex-grow overflow-y-auto p-4 space-y-6">
+        <Card>
+            <CardHeader>
+                <CardTitle>QR Code Preview</CardTitle>
+            </CardHeader>
+            <CardContent className="flex items-center justify-center">
+                 <div className="bg-white rounded-lg p-4 shadow-md">
+                    <div ref={qrRef} />
+                </div>
+            </CardContent>
+        </Card>
+      
+        <div className="space-y-2">
+            <Label htmlFor="text-input" className="font-semibold">URL or Text</Label>
             <Input id="text-input" value={text} onChange={handleTextChange} placeholder="e.g., https://example.com" />
-          </div>
-
-          <Separator />
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Colors</h3>
-              <GradientEditor
-                title="Dots"
-                isEnabled={isDotsGradient}
-                setIsEnabled={setIsDotsGradient}
-                gradientType={dotsGradientType}
-                setGradientType={setDotsGradientType}
-                colorStops={dotsColorStops}
-                setColorStops={setDotsColorStops}
-                rotation={dotsGradientRotation}
-                setRotation={setDotsGradientRotation}
-              />
-               <GradientEditor
-                title="Background"
-                isEnabled={isBgGradient}
-                setIsEnabled={setIsBgGradient}
-                gradientType={bgGradientType}
-                setGradientType={setBgGradientType}
-                colorStops={bgColorStops}
-                setColorStops={setBgColorStops}
-                rotation={bgGradientRotation}
-                setRotation={setBgGradientRotation}
-              />
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Shapes & Logo</h3>
-              <div className="space-y-2">
-                <Label>Dots Style</Label>
-                <Select value={options.dotsOptions?.type} onValueChange={(val) => handleShapeChange('dots', val)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="square">Square</SelectItem>
-                    <SelectItem value="dots">Dots</SelectItem>
-                    <SelectItem value="rounded">Rounded</SelectItem>
-                    <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
-                    <SelectItem value="classy">Classy</SelectItem>
-                    <SelectItem value="classy-rounded">Classy Rounded</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Corner Eye Shape</Label>
-                 <Select value={options.cornersSquareOptions?.type} onValueChange={(val) => handleShapeChange('cornersSquare', val)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="square">Square</SelectItem>
-                    <SelectItem value="dot">Dot</SelectItem>
-                    <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-               <div className="space-y-2">
-                <Label>Corner Dot Shape</Label>
-                 <Select value={options.cornersDotOptions?.type} onValueChange={(val) => handleShapeChange('cornersDot', val)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="square">Square</SelectItem>
-                    <SelectItem value="dot">Dot</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-          
-          <Separator />
-
-          <div className="flex flex-col sm:flex-row gap-4">
-            <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/png, image/jpeg, image/svg+xml" className="hidden" />
-            <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-1">
-              <Upload className="mr-2 h-4 w-4" />
-              {options.image ? 'Change Logo' : 'Upload Logo'}
-            </Button>
-            <Button onClick={() => handleDownload('png')} className="flex-1 bg-primary hover:bg-primary/90">
-              <Download className="mr-2 h-4 w-4" />
-              Download PNG
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-col items-center justify-center bg-card/50 backdrop-blur-sm rounded-lg shadow-xl p-4">
-        <div className="bg-white rounded-lg p-4">
-          <div ref={qrRef} className="transition-all duration-300 ease-in-out transform hover:scale-105" />
         </div>
-        <div className="w-full bg-primary-foreground text-center p-4 rounded-b-lg -mt-2">
-          <span className="text-xl font-bold tracking-widest text-primary-foreground" style={{color: 'white'}}>SCAN ME</span>
-        </div>
-        {!text && (
-            <div className="absolute flex flex-col items-center justify-center text-center text-muted-foreground">
-                <QrCode className="w-16 h-16 mb-4" />
-                <p>Your QR code will appear here</p>
-            </div>
-        )}
+
+        <Tabs defaultValue="color" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="color"><Palette className="mr-2" />Color</TabsTrigger>
+                <TabsTrigger value="shape"><BoxSelect className="mr-2"/>Shape</TabsTrigger>
+                <TabsTrigger value="logo"><Upload className="mr-2"/>Logo</TabsTrigger>
+            </TabsList>
+            <TabsContent value="color" className="mt-4 space-y-6">
+                <Card>
+                    <CardHeader><CardTitle className="flex items-center"><Droplets className="mr-2 h-5 w-5 text-primary"/> Dots</CardTitle></CardHeader>
+                    <CardContent>
+                         <GradientEditor
+                            title="Dots"
+                            isEnabled={isDotsGradient}
+                            setIsEnabled={setIsDotsGradient}
+                            gradientType={dotsGradientType}
+                            setGradientType={setDotsGradientType}
+                            colorStops={dotsColorStops}
+                            setColorStops={setDotsColorStops}
+                            rotation={dotsGradientRotation}
+                            setRotation={setDotsGradientRotation}
+                        />
+                    </CardContent>
+                </Card>
+                <Card>
+                     <CardHeader><CardTitle className="flex items-center"><Palette className="mr-2 h-5 w-5 text-primary"/>Background</CardTitle></CardHeader>
+                     <CardContent>
+                        <GradientEditor
+                            title="Background"
+                            isEnabled={isBgGradient}
+                            setIsEnabled={setIsBgGradient}
+                            gradientType={bgGradientType}
+                            setGradientType={setBgGradientType}
+                            colorStops={bgColorStops}
+                            setColorStops={setBgColorStops}
+                            rotation={bgGradientRotation}
+                            setRotation={setBgGradientRotation}
+                        />
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="shape" className="mt-4 space-y-4">
+                <Card>
+                    <CardContent className="pt-6 space-y-4">
+                        <div className="space-y-2">
+                            <Label>Dots Style</Label>
+                            <Select value={options.dotsOptions?.type} onValueChange={(val) => handleShapeChange('dots', val)}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="square">Square</SelectItem>
+                                <SelectItem value="dots">Dots</SelectItem>
+                                <SelectItem value="rounded">Rounded</SelectItem>
+                                <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
+                                <SelectItem value="classy">Classy</SelectItem>
+                                <SelectItem value="classy-rounded">Classy Rounded</SelectItem>
+                            </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Corner Eye Shape</Label>
+                            <Select value={options.cornersSquareOptions?.type} onValueChange={(val) => handleShapeChange('cornersSquare', val)}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="square">Square</SelectItem>
+                                <SelectItem value="dot">Dot</SelectItem>
+                                <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
+                            </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Corner Dot Shape</Label>
+                            <Select value={options.cornersDotOptions?.type} onValueChange={(val) => handleShapeChange('cornersDot', val)}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="square">Square</SelectItem>
+                                <SelectItem value="dot">Dot</SelectItem>
+                            </SelectContent>
+                            </Select>
+                        </div>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="logo" className="mt-4 space-y-4">
+                 <Card>
+                    <CardContent className="pt-6">
+                        <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/png, image/jpeg, image/svg+xml" className="hidden" />
+                        <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="w-full">
+                            <Upload className="mr-2 h-4 w-4" />
+                            {options.image ? 'Change Logo' : 'Upload Logo'}
+                        </Button>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+        </Tabs>
+
       </div>
+      <footer className="p-4 border-t">
+        <Button onClick={() => handleDownload('png')} className="w-full">
+          <Download className="mr-2 h-4 w-4" />
+          Download PNG
+        </Button>
+      </footer>
     </div>
   );
 };
