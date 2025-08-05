@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Download, Upload, QrCode, Plus, Trash2, Palette, BoxSelect, Droplets } from 'lucide-react';
+import { Download, Upload, QrCode, Plus, Trash2, Palette, BoxSelect, Droplets, Image as ImageIcon } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,6 +19,9 @@ type ColorStop = { offset: number; color: string };
 const QrCodeGenerator = () => {
   const { toast } = useToast();
   const [text, setText] = useState('https://firebasestudio.com');
+  const [logoSize, setLogoSize] = useState(0.5);
+  const [hideBackgroundDots, setHideBackgroundDots] = useState(true);
+
   const [options, setOptions] = useState<QRCodeStylingOptions>({
     width: 300,
     height: 300,
@@ -33,7 +36,9 @@ const QrCodeGenerator = () => {
     },
     imageOptions: {
       crossOrigin: 'anonymous',
-      margin: 10
+      margin: 10,
+      imageSize: 0.5,
+      hideBackgroundDots: true,
     },
     cornersSquareOptions: {
       type: 'extra-rounded',
@@ -65,7 +70,12 @@ const QrCodeGenerator = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const initialOptions: QRCodeStylingOptions = { ...options, data: text };
+    const imageOptions = {
+        ...options.imageOptions,
+        imageSize: logoSize,
+        hideBackgroundDots: hideBackgroundDots,
+    };
+    const initialOptions: QRCodeStylingOptions = { ...options, data: text, imageOptions };
     
     if (isDotsGradient) {
       const gradient: Gradient = {
@@ -105,7 +115,7 @@ const QrCodeGenerator = () => {
             qrCodeInstance.current.update(initialOptions);
         }
     }
-  }, [text, options, isDotsGradient, dotsGradientType, dotsColorStops, dotsGradientRotation, isBgGradient, bgGradientType, bgColorStops, bgGradientRotation]);
+  }, [text, options, isDotsGradient, dotsGradientType, dotsColorStops, dotsGradientRotation, isBgGradient, bgGradientType, bgColorStops, bgGradientRotation, logoSize, hideBackgroundDots]);
 
   const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -366,13 +376,28 @@ const QrCodeGenerator = () => {
                             </CardContent>
                         </Card>
                         <Card className="p-4">
-                            <CardHeader className="p-2"><CardTitle className="text-base flex items-center"><Upload className="mr-2 h-4 w-4 text-primary"/>Logo</CardTitle></CardHeader>
-                            <CardContent className="p-2">
+                            <CardHeader className="p-2"><CardTitle className="text-base flex items-center"><ImageIcon className="mr-2 h-4 w-4 text-primary"/>Logo</CardTitle></CardHeader>
+                            <CardContent className="p-2 space-y-4">
                                 <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/png, image/jpeg, image/svg+xml" className="hidden" />
                                 <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="w-full">
                                     <Upload className="mr-2 h-4 w-4" />
                                     {options.image ? 'Change Logo' : 'Upload Logo'}
                                 </Button>
+                                {options.image && (
+                                    <>
+                                        <div className="space-y-2">
+                                            <Label>Logo Size</Label>
+                                            <div className="flex items-center gap-2">
+                                                <Slider min={0.1} max={0.9} step={0.05} value={[logoSize]} onValueChange={(val) => setLogoSize(val[0])} className="w-full" />
+                                                <span className="text-sm text-muted-foreground w-12 text-right">{Math.round(logoSize * 100)}%</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <Switch id="hide-dots-switch" checked={hideBackgroundDots} onCheckedChange={setHideBackgroundDots} />
+                                            <Label htmlFor="hide-dots-switch">Hide dots behind logo</Label>
+                                        </div>
+                                    </>
+                                )}
                             </CardContent>
                         </Card>
                     </TabsContent>
