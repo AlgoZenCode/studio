@@ -1,11 +1,10 @@
 
-import AppShell from '@/components/app-shell';
 import QrCodeGenerator from '@/components/qr-code-generator';
 
 export default function Home() {
   return (
-    <AppShell>
+    <main className="container mx-auto p-4 flex justify-center items-start min-h-screen">
       <QrCodeGenerator />
-    </AppShell>
+    </main>
   );
 }

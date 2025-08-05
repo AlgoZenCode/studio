@@ -270,27 +270,31 @@ const QrCodeGenerator = () => {
   );
 
   return (
-    <div className="flex flex-col h-full">
-      <header className="p-4 border-b">
-        <h1 className="text-xl font-bold">Generate QR Code</h1>
-      </header>
+    <div className="w-full max-w-4xl lg:grid lg:grid-cols-2 gap-8">
+      <Card className="flex flex-col items-center justify-center p-8 sticky top-4 h-fit">
+        <CardHeader>
+          <CardTitle>QR Code Preview</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center gap-4">
+          <div className="bg-white rounded-lg p-4 shadow-md">
+            <div ref={qrRef} />
+          </div>
+          <span className="font-semibold tracking-widest text-lg">SCAN ME</span>
+        </CardContent>
+      </Card>
 
-      <div className="flex-grow overflow-y-auto p-4 space-y-6">
+      <div className="space-y-6">
         <Card>
-            <CardHeader>
-                <CardTitle>QR Code Preview</CardTitle>
-            </CardHeader>
-            <CardContent className="flex items-center justify-center">
-                 <div className="bg-white rounded-lg p-4 shadow-md">
-                    <div ref={qrRef} />
-                </div>
-            </CardContent>
+          <CardHeader>
+            <CardTitle className="flex items-center"><QrCode className="mr-2 h-5 w-5 text-primary"/> Customize Your QR Code</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="text-input" className="font-semibold">URL or Text</Label>
+              <Input id="text-input" value={text} onChange={handleTextChange} placeholder="e.g., https://example.com" />
+            </div>
+          </CardContent>
         </Card>
-      
-        <div className="space-y-2">
-            <Label htmlFor="text-input" className="font-semibold">URL or Text</Label>
-            <Input id="text-input" value={text} onChange={handleTextChange} placeholder="e.g., https://example.com" />
-        </div>
 
         <Tabs defaultValue="color" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
@@ -385,14 +389,14 @@ const QrCodeGenerator = () => {
                 </Card>
             </TabsContent>
         </Tabs>
-
+        
+        <div className="mt-6">
+          <Button onClick={() => handleDownload('png')} className="w-full">
+            <Download className="mr-2 h-4 w-4" />
+            Download PNG
+          </Button>
+        </div>
       </div>
-      <footer className="p-4 border-t">
-        <Button onClick={() => handleDownload('png')} className="w-full">
-          <Download className="mr-2 h-4 w-4" />
-          Download PNG
-        </Button>
-      </footer>
     </div>
   );
 };
