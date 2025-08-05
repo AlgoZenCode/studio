@@ -21,13 +21,7 @@ const QrCodeGenerator = () => {
     data: 'https://firebasestudio.com',
     image: '',
     dotsOptions: {
-      gradient: {
-        type: 'linear',
-        colorStops: [
-          { offset: 0, color: '#89f7fe' },
-          { offset: 1, color: '#66a6ff' }
-        ]
-      },
+      color: '#000000',
       type: 'rounded'
     },
     backgroundOptions: {
@@ -39,55 +33,65 @@ const QrCodeGenerator = () => {
     },
     cornersSquareOptions: {
       type: 'extra-rounded',
-      gradient: {
-        type: 'linear',
-        colorStops: [
-          { offset: 0, color: '#f789f2' },
-          { offset: 1, color: '#ff559e' }
-        ]
-      },
     },
     cornersDotOptions: {
       type: 'dot'
     }
   });
 
-  const [isGradient, setIsGradient] = useState(false);
-  const [gradientStartColor, setGradientStartColor] = useState('#ff0000');
-  const [gradientEndColor, setGradientEndColor] = useState('#0000ff');
+  const [isDotsGradient, setIsDotsGradient] = useState(true);
+  const [dotsGradientStartColor, setDotsGradientStartColor] = useState('#89f7fe');
+  const [dotsGradientEndColor, setDotsGradientEndColor] = useState('#66a6ff');
+
+  const [isBgGradient, setIsBgGradient] = useState(false);
+  const [bgGradientStartColor, setBgGradientStartColor] = useState('#ffffff');
+  const [bgGradientEndColor, setBgGradientEndColor] = useState('#ffffff');
+
 
   const qrRef = useRef<HTMLDivElement>(null);
   const qrCodeInstance = useRef<QRCodeStyling | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (qrRef.current) {
-      qrCodeInstance.current = new QRCodeStyling(options);
-      qrCodeInstance.current.append(qrRef.current);
+    const initialOptions = { ...options, data: text };
+    
+    if (isDotsGradient) {
+      initialOptions.dotsOptions.gradient = {
+        type: 'linear',
+        colorStops: [
+          { offset: 0, color: dotsGradientStartColor },
+          { offset: 1, color: dotsGradientEndColor }
+        ]
+      };
+      delete initialOptions.dotsOptions.color;
+    } else {
+      delete initialOptions.dotsOptions.gradient;
     }
-  }, []);
 
-  useEffect(() => {
-    const newOptions = { ...options, data: text };
-    if (isGradient) {
-      newOptions.backgroundOptions = {
+    if (isBgGradient) {
+      initialOptions.backgroundOptions = {
         gradient: {
           type: 'linear',
           colorStops: [
-            { offset: 0, color: gradientStartColor },
-            { offset: 1, color: gradientEndColor }
+            { offset: 0, color: bgGradientStartColor },
+            { offset: 1, color: bgGradientEndColor }
           ]
         }
       };
     } else {
         const { gradient, ...backgroundOptions } = options.backgroundOptions || {color: '#ffffff'};
-        newOptions.backgroundOptions = backgroundOptions;
+        initialOptions.backgroundOptions = backgroundOptions;
+    }
+
+    if (qrRef.current && !qrCodeInstance.current) {
+      qrCodeInstance.current = new QRCodeStyling(initialOptions);
+      qrCodeInstance.current.append(qrRef.current);
     }
     
     if (qrCodeInstance.current) {
-      qrCodeInstance.current.update(newOptions);
+      qrCodeInstance.current.update(initialOptions);
     }
-  }, [text, options, isGradient, gradientStartColor, gradientEndColor]);
+  }, [text, options, isDotsGradient, dotsGradientStartColor, dotsGradientEndColor, isBgGradient, bgGradientStartColor, bgGradientEndColor]);
 
   const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -153,25 +157,43 @@ const QrCodeGenerator = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <h3 className="font-semibold text-lg">Colors</h3>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="dots-color">Dots Color</Label>
-                <Input id="dots-color" type="color" value={options.dotsOptions?.color} onChange={(e) => handleColorChange('dots', e.target.value)} className="w-16 p-1" />
+               <div className="flex items-center space-x-2">
+                <Switch id="dots-gradient-switch" checked={isDotsGradient} onCheckedChange={setIsDotsGradient} />
+                <Label htmlFor="dots-gradient-switch">Use Gradient for Dots</Label>
               </div>
 
-              <div className="flex items-center space-x-2">
-                <Switch id="gradient-switch" checked={isGradient} onCheckedChange={setIsGradient} />
-                <Label htmlFor="gradient-switch">Use Gradient Background</Label>
-              </div>
-
-              {isGradient ? (
+              {isDotsGradient ? (
                 <div className="space-y-2 p-3 border rounded-md bg-muted/50 transition-all duration-300">
                     <div className="flex items-center justify-between">
-                        <Label htmlFor="gradient-start">Start Color</Label>
-                        <Input id="gradient-start" type="color" value={gradientStartColor} onChange={(e) => setGradientStartColor(e.target.value)} className="w-16 p-1" />
+                        <Label htmlFor="dots-gradient-start">Start Color</Label>
+                        <Input id="dots-gradient-start" type="color" value={dotsGradientStartColor} onChange={(e) => setDotsGradientStartColor(e.target.value)} className="w-16 p-1" />
                     </div>
                     <div className="flex items-center justify-between">
-                        <Label htmlFor="gradient-end">End Color</Label>
-                        <Input id="gradient-end" type="color" value={gradientEndColor} onChange={(e) => setGradientEndColor(e.target.value)} className="w-16 p-1" />
+                        <Label htmlFor="dots-gradient-end">End Color</Label>
+                        <Input id="dots-gradient-end" type="color" value={dotsGradientEndColor} onChange={(e) => setDotsGradientEndColor(e.target.value)} className="w-16 p-1" />
+                    </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between transition-all duration-300">
+                  <Label htmlFor="dots-color">Dots Color</Label>
+                  <Input id="dots-color" type="color" value={options.dotsOptions?.color} onChange={(e) => handleColorChange('dots', e.target.value)} className="w-16 p-1" />
+                </div>
+              )}
+
+              <div className="flex items-center space-x-2">
+                <Switch id="bg-gradient-switch" checked={isBgGradient} onCheckedChange={setIsBgGradient} />
+                <Label htmlFor="bg-gradient-switch">Use Gradient Background</Label>
+              </div>
+
+              {isBgGradient ? (
+                <div className="space-y-2 p-3 border rounded-md bg-muted/50 transition-all duration-300">
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="bg-gradient-start">Start Color</Label>
+                        <Input id="bg-gradient-start" type="color" value={bgGradientStartColor} onChange={(e) => setBgGradientStartColor(e.target.value)} className="w-16 p-1" />
+                    </div>
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="bg-gradient-end">End Color</Label>
+                        <Input id="bg-gradient-end" type="color" value={bgGradientEndColor} onChange={(e) => setBgGradientEndColor(e.target.value)} className="w-16 p-1" />
                     </div>
                 </div>
               ) : (
@@ -229,7 +251,7 @@ const QrCodeGenerator = () => {
       </Card>
 
       <div className="flex flex-col items-center justify-center bg-card/50 backdrop-blur-sm rounded-lg shadow-xl p-4">
-        <div className="bg-primary-foreground rounded-lg p-4">
+        <div className="bg-white rounded-lg p-4">
           <div ref={qrRef} className="transition-all duration-300 ease-in-out transform hover:scale-105" />
         </div>
         <div className="w-full bg-primary-foreground text-center p-4 rounded-b-lg -mt-2">
