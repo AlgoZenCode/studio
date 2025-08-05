@@ -21,18 +21,31 @@ const QrCodeGenerator = () => {
     data: 'https://firebasestudio.com',
     image: '',
     dotsOptions: {
-      color: '#4267b2',
+      gradient: {
+        type: 'linear',
+        colorStops: [
+          { offset: 0, color: '#89f7fe' },
+          { offset: 1, color: '#66a6ff' }
+        ]
+      },
       type: 'rounded'
     },
     backgroundOptions: {
-      color: '#e9ebee',
+      color: '#ffffff',
     },
     imageOptions: {
       crossOrigin: 'anonymous',
       margin: 10
     },
     cornersSquareOptions: {
-      type: 'extra-rounded'
+      type: 'extra-rounded',
+      gradient: {
+        type: 'linear',
+        colorStops: [
+          { offset: 0, color: '#f789f2' },
+          { offset: 1, color: '#ff559e' }
+        ]
+      },
     },
     cornersDotOptions: {
       type: 'dot'
@@ -67,9 +80,8 @@ const QrCodeGenerator = () => {
         }
       };
     } else {
-        newOptions.backgroundOptions = {
-            color: options.backgroundOptions?.color
-        }
+        const { gradient, ...backgroundOptions } = options.backgroundOptions || {color: '#ffffff'};
+        newOptions.backgroundOptions = backgroundOptions;
     }
     
     if (qrCodeInstance.current) {
@@ -216,8 +228,13 @@ const QrCodeGenerator = () => {
         </CardContent>
       </Card>
 
-      <div className="flex flex-col items-center justify-center bg-card/50 backdrop-blur-sm rounded-lg shadow-xl p-6">
-        <div ref={qrRef} className="transition-all duration-300 ease-in-out transform hover:scale-105" />
+      <div className="flex flex-col items-center justify-center bg-card/50 backdrop-blur-sm rounded-lg shadow-xl p-4">
+        <div className="bg-primary-foreground rounded-lg p-4">
+          <div ref={qrRef} className="transition-all duration-300 ease-in-out transform hover:scale-105" />
+        </div>
+        <div className="w-full bg-primary-foreground text-center p-4 rounded-b-lg -mt-2">
+          <span className="text-xl font-bold tracking-widest text-primary-foreground" style={{color: 'white'}}>SCAN ME</span>
+        </div>
         {!text && (
             <div className="absolute flex flex-col items-center justify-center text-center text-muted-foreground">
                 <QrCode className="w-16 h-16 mb-4" />
