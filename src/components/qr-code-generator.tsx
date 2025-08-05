@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, type ChangeEvent } from 'react';
 import QRCodeStyling, { type Options as QRCodeStylingOptions, type FileExtension, type Gradient } from 'qr-code-styling';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -269,129 +269,142 @@ const QrCodeGenerator = () => {
   );
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 pb-24">
-       <Card className="flex flex-col items-center justify-center p-4">
-        <CardContent className="flex flex-col items-center justify-center gap-4 p-0">
-          <div className="bg-white rounded-lg p-4 shadow-md w-full flex justify-center">
-            <div ref={qrRef} />
-          </div>
-          <span className="font-semibold tracking-widest text-lg">SCAN ME</span>
-        </CardContent>
-      </Card>
-
-      <div className="space-y-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl mx-auto">
+      <div className="md:col-span-2 space-y-6">
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center text-lg"><QrCode className="mr-2 h-5 w-5 text-primary"/> Content</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="text-input" className="font-semibold">URL or Text</Label>
-              <Input id="text-input" value={text} onChange={handleTextChange} placeholder="e.g., https://example.com" />
-            </div>
-          </CardContent>
-        </Card>
+            <CardHeader>
+                <CardTitle className="flex items-center text-lg"><QrCode className="mr-2 h-5 w-5 text-primary"/> Customize Your QR Code</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-2 mb-6">
+                    <Label htmlFor="text-input" className="font-semibold">Enter URL or Text</Label>
+                    <Input id="text-input" value={text} onChange={handleTextChange} placeholder="e.g., https://example.com" />
+                </div>
+                <Tabs defaultValue="color" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="color"><Palette className="mr-2" />Colors</TabsTrigger>
+                        <TabsTrigger value="shape"><BoxSelect className="mr-2"/>Shapes & Logo</TabsTrigger>
+                        <TabsTrigger value="download"><Download className="mr-2"/>Download</TabsTrigger>
+                    </TabsList>
 
-        <Tabs defaultValue="color" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="color"><Palette className="mr-2" />Color</TabsTrigger>
-                <TabsTrigger value="shape"><BoxSelect className="mr-2"/>Shape</TabsTrigger>
-                <TabsTrigger value="logo"><Upload className="mr-2"/>Logo</TabsTrigger>
-            </TabsList>
-            <TabsContent value="color" className="mt-4 space-y-6">
-                <Card>
-                    <CardHeader><CardTitle className="flex items-center text-lg"><Droplets className="mr-2 h-5 w-5 text-primary"/> Dots</CardTitle></CardHeader>
-                    <CardContent>
-                         <GradientEditor
-                            title="Dots"
-                            isEnabled={isDotsGradient}
-                            setIsEnabled={setIsDotsGradient}
-                            gradientType={dotsGradientType}
-                            setGradientType={setDotsGradientType}
-                            colorStops={dotsColorStops}
-                            setColorStops={setDotsColorStops}
-                            rotation={dotsGradientRotation}
-                            setRotation={setDotsGradientRotation}
-                        />
-                    </CardContent>
-                </Card>
-                <Card>
-                     <CardHeader><CardTitle className="flex items-center text-lg"><Palette className="mr-2 h-5 w-5 text-primary"/>Background</CardTitle></CardHeader>
-                     <CardContent>
-                        <GradientEditor
-                            title="Background"
-                            isEnabled={isBgGradient}
-                            setIsEnabled={setIsBgGradient}
-                            gradientType={bgGradientType}
-                            setGradientType={setBgGradientType}
-                            colorStops={bgColorStops}
-                            setColorStops={setBgColorStops}
-                            rotation={bgGradientRotation}
-                            setRotation={setBgGradientRotation}
-                        />
-                    </CardContent>
-                </Card>
-            </TabsContent>
-            <TabsContent value="shape" className="mt-4 space-y-4">
-                <Card>
-                    <CardContent className="pt-6 space-y-4">
-                        <div className="space-y-2">
-                            <Label>Dots Style</Label>
-                            <Select value={options.dotsOptions?.type} onValueChange={(val) => handleShapeChange('dots', val)}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="square">Square</SelectItem>
-                                <SelectItem value="dots">Dots</SelectItem>
-                                <SelectItem value="rounded">Rounded</SelectItem>
-                                <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
-                                <SelectItem value="classy">Classy</SelectItem>
-                                <SelectItem value="classy-rounded">Classy Rounded</SelectItem>
-                            </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Corner Eye Shape</Label>
-                            <Select value={options.cornersSquareOptions?.type} onValueChange={(val) => handleShapeChange('cornersSquare', val)}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="square">Square</SelectItem>
-                                <SelectItem value="dot">Dot</SelectItem>
-                                <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
-                            </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Corner Dot Shape</Label>
-                            <Select value={options.cornersDotOptions?.type} onValueChange={(val) => handleShapeChange('cornersDot', val)}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="square">Square</SelectItem>
-                                <SelectItem value="dot">Dot</SelectItem>
-                            </SelectContent>
-                            </Select>
-                        </div>
-                    </CardContent>
-                </Card>
-            </TabsContent>
-            <TabsContent value="logo" className="mt-4 space-y-4">
-                 <Card>
-                    <CardContent className="pt-6">
-                        <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/png, image/jpeg, image/svg+xml" className="hidden" />
-                        <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="w-full">
-                            <Upload className="mr-2 h-4 w-4" />
-                            {options.image ? 'Change Logo' : 'Upload Logo'}
-                        </Button>
-                    </CardContent>
-                </Card>
-            </TabsContent>
-        </Tabs>
-        
-        <div className="mt-6">
-          <Button onClick={() => handleDownload('png')} className="w-full">
-            <Download className="mr-2 h-4 w-4" />
-            Download PNG
-          </Button>
-        </div>
+                    <TabsContent value="color" className="mt-6 space-y-6">
+                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <Card className="p-4">
+                                <CardHeader className="p-2"><CardTitle className="text-base flex items-center"><Droplets className="mr-2 h-4 w-4 text-primary"/>Dots</CardTitle></CardHeader>
+                                <CardContent className="p-2">
+                                    <GradientEditor
+                                        title="Dots"
+                                        isEnabled={isDotsGradient}
+                                        setIsEnabled={setIsDotsGradient}
+                                        gradientType={dotsGradientType}
+                                        setGradientType={setDotsGradientType}
+                                        colorStops={dotsColorStops}
+                                        setColorStops={setDotsColorStops}
+                                        rotation={dotsGradientRotation}
+                                        setRotation={setDotsGradientRotation}
+                                    />
+                                </CardContent>
+                            </Card>
+                            <Card className="p-4">
+                                <CardHeader className="p-2"><CardTitle className="text-base flex items-center"><Palette className="mr-2 h-4 w-4 text-primary"/>Background</CardTitle></CardHeader>
+                                <CardContent className="p-2">
+                                    <GradientEditor
+                                        title="Background"
+                                        isEnabled={isBgGradient}
+                                        setIsEnabled={setIsBgGradient}
+                                        gradientType={bgGradientType}
+                                        setGradientType={setBgGradientType}
+                                        colorStops={bgColorStops}
+                                        setColorStops={setBgColorStops}
+                                        rotation={bgGradientRotation}
+                                        setRotation={setBgGradientRotation}
+                                    />
+                                </CardContent>
+                            </Card>
+                       </div>
+                    </TabsContent>
+
+                    <TabsContent value="shape" className="mt-6 space-y-6">
+                         <Card className="p-4">
+                            <CardHeader className="p-2"><CardTitle className="text-base flex items-center"><BoxSelect className="mr-2 h-4 w-4 text-primary"/>Shapes</CardTitle></CardHeader>
+                            <CardContent className="p-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <Label>Dots Style</Label>
+                                    <Select value={options.dotsOptions?.type} onValueChange={(val) => handleShapeChange('dots', val)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="square">Square</SelectItem>
+                                        <SelectItem value="dots">Dots</SelectItem>
+                                        <SelectItem value="rounded">Rounded</SelectItem>
+                                        <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
+                                        <SelectItem value="classy">Classy</SelectItem>
+                                        <SelectItem value="classy-rounded">Classy Rounded</SelectItem>
+                                    </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Corner Eye Shape</Label>
+                                    <Select value={options.cornersSquareOptions?.type} onValueChange={(val) => handleShapeChange('cornersSquare', val)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="square">Square</SelectItem>
+                                        <SelectItem value="dot">Dot</SelectItem>
+                                        <SelectItem value="extra-rounded">Extra Rounded</SelectItem>
+                                    </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Corner Dot Shape</Label>
+                                    <Select value={options.cornersDotOptions?.type} onValueChange={(val) => handleShapeChange('cornersDot', val)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="square">Square</SelectItem>
+                                        <SelectItem value="dot">Dot</SelectItem>
+                                    </SelectContent>
+                                    </Select>
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="p-4">
+                            <CardHeader className="p-2"><CardTitle className="text-base flex items-center"><Upload className="mr-2 h-4 w-4 text-primary"/>Logo</CardTitle></CardHeader>
+                            <CardContent className="p-2">
+                                <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/png, image/jpeg, image/svg+xml" className="hidden" />
+                                <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="w-full">
+                                    <Upload className="mr-2 h-4 w-4" />
+                                    {options.image ? 'Change Logo' : 'Upload Logo'}
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    
+                    <TabsContent value="download" className="mt-6">
+                        <Card className="p-4">
+                             <CardHeader className="p-2"><CardTitle className="text-base">Download</CardTitle></CardHeader>
+                             <CardContent className="p-2">
+                                <Button onClick={() => handleDownload('png')} className="w-full">
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Download PNG
+                                </Button>
+                             </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
+            </CardContent>
+        </Card>
+      </div>
+
+      <div className="md:col-span-1">
+        <Card className="flex flex-col items-center justify-center p-8 sticky top-4 h-fit">
+            <CardHeader>
+                <CardTitle>QR Code Preview</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center gap-4 p-0">
+                <div className="bg-white rounded-lg p-4 shadow-md">
+                    <div ref={qrRef} />
+                </div>
+                <span className="font-semibold tracking-widest text-lg">SCAN ME</span>
+            </CardContent>
+        </Card>
       </div>
     </div>
   );
