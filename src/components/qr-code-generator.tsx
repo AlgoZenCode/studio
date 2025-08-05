@@ -9,7 +9,6 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
 import { Download, Upload, QrCode, Plus, Trash2, Palette, BoxSelect, Droplets } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Slider } from '@/components/ui/slider';
@@ -270,13 +269,10 @@ const QrCodeGenerator = () => {
   );
 
   return (
-    <div className="w-full max-w-4xl lg:grid lg:grid-cols-2 gap-8">
-      <Card className="flex flex-col items-center justify-center p-8 sticky top-4 h-fit">
-        <CardHeader>
-          <CardTitle>QR Code Preview</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center gap-4">
-          <div className="bg-white rounded-lg p-4 shadow-md">
+    <div className="w-full max-w-4xl mx-auto space-y-6 pb-24">
+       <Card className="flex flex-col items-center justify-center p-4">
+        <CardContent className="flex flex-col items-center justify-center gap-4 p-0">
+          <div className="bg-white rounded-lg p-4 shadow-md w-full flex justify-center">
             <div ref={qrRef} />
           </div>
           <span className="font-semibold tracking-widest text-lg">SCAN ME</span>
@@ -286,7 +282,7 @@ const QrCodeGenerator = () => {
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center"><QrCode className="mr-2 h-5 w-5 text-primary"/> Customize Your QR Code</CardTitle>
+            <CardTitle className="flex items-center text-lg"><QrCode className="mr-2 h-5 w-5 text-primary"/> Content</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -304,7 +300,7 @@ const QrCodeGenerator = () => {
             </TabsList>
             <TabsContent value="color" className="mt-4 space-y-6">
                 <Card>
-                    <CardHeader><CardTitle className="flex items-center"><Droplets className="mr-2 h-5 w-5 text-primary"/> Dots</CardTitle></CardHeader>
+                    <CardHeader><CardTitle className="flex items-center text-lg"><Droplets className="mr-2 h-5 w-5 text-primary"/> Dots</CardTitle></CardHeader>
                     <CardContent>
                          <GradientEditor
                             title="Dots"
@@ -320,7 +316,7 @@ const QrCodeGenerator = () => {
                     </CardContent>
                 </Card>
                 <Card>
-                     <CardHeader><CardTitle className="flex items-center"><Palette className="mr-2 h-5 w-5 text-primary"/>Background</CardTitle></CardHeader>
+                     <CardHeader><CardTitle className="flex items-center text-lg"><Palette className="mr-2 h-5 w-5 text-primary"/>Background</CardTitle></CardHeader>
                      <CardContent>
                         <GradientEditor
                             title="Background"
